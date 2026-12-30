@@ -10,13 +10,13 @@ export function ConfettiBurst({ count = 18 }: { count?: number }) {
   const particles = useMemo(
     () =>
       Array.from({ length: count }).map((_, i) => {
-        const angle = (i / count) * Math.PI * 2 + Math.random() * 0.4;
-        const distance = 80 + Math.random() * 70;
+        const angle = (i / count) * Math.PI * 2 + ((i * 37) % 10) / 25;
+        const distance = 80 + ((i * 53) % 70);
         return {
           x: Math.cos(angle) * distance,
           y: Math.sin(angle) * distance,
-          rotate: Math.random() * 360,
-          delay: Math.random() * 0.15,
+          rotate: (i * 97) % 360,
+          delay: ((i * 29) % 15) / 100,
           color: COLORS[i % COLORS.length],
           isCircle: i % 2 === 0,
         };

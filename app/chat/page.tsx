@@ -160,9 +160,9 @@ export default function ChatPage() {
     try {
       const stored = localStorage.getItem(storageKey);
       if (stored) {
-        const parsed = JSON.parse(stored);
+        const parsed = JSON.parse(stored) as Array<Omit<Message, "timestamp"> & { timestamp: string }>;
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const messagesWithDates = parsed.map((m: any) => ({
+          const messagesWithDates = parsed.map((m) => ({
             ...m,
             timestamp: new Date(m.timestamp),
           }));
@@ -254,10 +254,10 @@ export default function ChatPage() {
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
-    } catch (err: any) {
+    } catch (err) {
       showToast({
         title: "Chat Error",
-        description: err.message || "Something went wrong while sending message.",
+        description: (err instanceof Error ? err.message : "") || "Something went wrong while sending message.",
         variant: "danger",
       });
     } finally {

@@ -64,6 +64,14 @@ interface ResponseWithDonor {
   };
 }
 
+interface MyResponse { request_id: string }
+
+function errorMessage(err: unknown): string {
+  return err && typeof err === "object" && "message" in err
+    ? String((err as { message: unknown }).message)
+    : "Something went wrong.";
+}
+
 interface RequestWithResponses extends EmergencyRequest {
   responses?: ResponseWithDonor[];
 }
@@ -93,7 +101,7 @@ export default function RequestsPage() {
   const [myRequests, setMyRequests] = useState<RequestWithResponses[]>([]);
   const [resolvedRequests, setResolvedRequests] = useState<EmergencyRequest[]>([]);
   const [loggedInDonor, setLoggedInDonor] = useState<DonorWithProfile | null>(null);
-  const [myResponses, setMyResponses] = useState<any[]>([]);
+  const [myResponses, setMyResponses] = useState<MyResponse[]>([]);
   
   // Loading states
   const [isLoadingFeed, setIsLoadingFeed] = useState(true);
@@ -138,7 +146,7 @@ export default function RequestsPage() {
       .from("donation_responses")
       .select("*")
       .eq("donor_id", loggedInDonor.id);
-    setMyResponses(data || []);
+    setMyResponses((data || []) as MyResponse[]);
   }, [user, loggedInDonor]);
 
   useEffect(() => {
@@ -160,10 +168,10 @@ export default function RequestsPage() {
 
       if (error) throw error;
       setRequests(data as EmergencyRequest[]);
-    } catch (err: any) {
+    } catch (err) {
       showToast({
         title: "Error loading feed",
-        description: err.message,
+        description: errorMessage(err),
         variant: "danger",
       });
     } finally {
@@ -204,10 +212,10 @@ export default function RequestsPage() {
 
       if (error) throw error;
       setMyRequests(data as RequestWithResponses[]);
-    } catch (err: any) {
+    } catch (err) {
       showToast({
         title: "Error loading your requests",
-        description: err.message,
+        description: errorMessage(err),
         variant: "danger",
       });
     } finally {
@@ -228,10 +236,10 @@ export default function RequestsPage() {
 
       if (error) throw error;
       setResolvedRequests(data as EmergencyRequest[]);
-    } catch (err: any) {
+    } catch (err) {
       showToast({
         title: "Error loading resolved requests",
-        description: err.message,
+        description: errorMessage(err),
         variant: "danger",
       });
     } finally {
@@ -355,10 +363,10 @@ export default function RequestsPage() {
       // Refresh local responses lists and feed
       fetchMyResponses();
       loadFeedRequests();
-    } catch (err: any) {
+    } catch (err) {
       showToast({
         title: "Submission failed",
-        description: err.message,
+        description: errorMessage(err),
         variant: "danger",
       });
     } finally {
@@ -384,10 +392,10 @@ export default function RequestsPage() {
       });
 
       loadMyRequests();
-    } catch (err: any) {
+    } catch (err) {
       showToast({
         title: "Action failed",
-        description: err.message,
+        description: errorMessage(err),
         variant: "danger",
       });
     }
@@ -421,10 +429,10 @@ export default function RequestsPage() {
         setShowCelebration(false);
         setCelebratedRequest(null);
       }, 5000);
-    } catch (err: any) {
+    } catch (err) {
       showToast({
         title: "Action failed",
-        description: err.message,
+        description: errorMessage(err),
         variant: "danger",
       });
     }
@@ -504,16 +512,16 @@ export default function RequestsPage() {
 
       {/* Tabs list */}
       <div className="mb-8 inline-flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-sm">
-        {[
+        {([
           { id: "feed", label: "Open Requests" },
           { id: "my-requests", label: "My Requests" },
           { id: "resolved", label: "Resolved" },
-        ].map((tab) => {
+        ] as const).map((tab) => {
           const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={cn(
                 "relative rounded-full px-4 py-2 text-sm font-semibold transition-colors",
                 isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",

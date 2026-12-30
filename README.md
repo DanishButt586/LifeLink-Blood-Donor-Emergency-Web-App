@@ -393,3 +393,15 @@ lifelink/
 **Built with ❤️ to help save lives in Pakistan.**
 
 </div>
+
+---
+
+## Contributing
+
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and follow the [Code of Conduct](CODE_OF_CONDUCT.md). For security issues, see [SECURITY.md](SECURITY.md) instead of opening a public issue.
+
+LifeLink is maintained by [Danish Butt](https://github.com/DanishButt586).
+
+## License
+
+Released under the [MIT License](LICENSE).

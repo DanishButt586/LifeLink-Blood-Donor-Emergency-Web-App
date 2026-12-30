@@ -30,6 +30,13 @@ import { formatRelativeTime } from "@/lib/utils";
 import type { BloodGroup, EmergencyRequest } from "@/types";
 import { cn } from "@/lib/utils";
 
+
+function errorMessage(err: unknown): string {
+  return err && typeof err === "object" && "message" in err
+    ? String((err as { message: unknown }).message)
+    : "Something went wrong.";
+}
+
 interface ResponseWithDonor {
   id: string;
   status: "offered" | "confirmed" | "declined";
@@ -103,10 +110,10 @@ export default function MyRequestsPage() {
 
       if (error) throw error;
       setMyRequests(data as RequestWithResponses[]);
-    } catch (err: any) {
+    } catch (err) {
       showToast({
         title: "Error loading requests",
-        description: err.message,
+        description: errorMessage(err),
         variant: "danger",
       });
     } finally {
@@ -156,10 +163,10 @@ export default function MyRequestsPage() {
       });
 
       loadMyRequests();
-    } catch (err: any) {
+    } catch (err) {
       showToast({
         title: "Action failed",
-        description: err.message,
+        description: errorMessage(err),
         variant: "danger",
       });
     }
@@ -191,10 +198,10 @@ export default function MyRequestsPage() {
         setShowCelebration(false);
         setCelebratedRequest(null);
       }, 5000);
-    } catch (err: any) {
+    } catch (err) {
       showToast({
         title: "Action failed",
-        description: err.message,
+        description: errorMessage(err),
         variant: "danger",
       });
     }

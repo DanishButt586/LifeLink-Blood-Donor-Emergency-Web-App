@@ -13,6 +13,8 @@ import { buttonVariants } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import type { BloodGroup } from "@/types";
 
+interface DonorRow { blood_group?: string; profile?: { city?: string } | null }
+
 export default function DashboardPage() {
   // Total stats states
   
@@ -51,7 +53,7 @@ export default function DashboardPage() {
         };
         const tempCities: Record<string, number> = {};
 
-        donors.forEach((donor: any) => {
+        donors.forEach((donor: DonorRow) => {
           if (donor.blood_group) {
             tempBgs[donor.blood_group as BloodGroup] = (tempBgs[donor.blood_group as BloodGroup] || 0) + 1;
           }
@@ -63,7 +65,7 @@ export default function DashboardPage() {
 
         setBgCounts(tempBgs);
         setCityCounts(tempCities);
-      } catch (err: any) {
+      } catch (err) {
         console.error("Error loading dashboard stats:", err);
       } finally {
         setIsLoading(false);

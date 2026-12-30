@@ -19,6 +19,13 @@ import { findMatchingDonors } from "@/lib/matching";
 import type { BloodGroup, UrgencyLevel, DonorWithProfile, EmergencyRequest } from "@/types";
 import { cn } from "@/lib/utils";
 
+
+function errorMessage(err: unknown): string {
+  return err && typeof err === "object" && "message" in err
+    ? String((err as { message: unknown }).message)
+    : "Something went wrong.";
+}
+
 interface FormErrors {
   bloodGroup?: string;
   hospitalName?: string;
@@ -170,10 +177,10 @@ export default function NewRequestPage() {
         description: "Your emergency request has been published.",
         variant: "success",
       });
-    } catch (err: any) {
+    } catch (err) {
       showToast({
         title: "Request Failed",
-        description: err.message || "An unexpected error occurred. Please try again.",
+        description: errorMessage(err) || "An unexpected error occurred. Please try again.",
         variant: "danger",
       });
     } finally {

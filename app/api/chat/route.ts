@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 
+interface ChatMessageInput { role?: string; content?: string }
+interface CleanMessage { role: string; parts: { text: string }[]; content: string }
+
 type Provider = "openrouter" | "anthropic" | "deepseek" | "openai" | "gemini";
 
 const PROVIDERS: Provider[] = ["openrouter", "anthropic", "deepseek", "openai", "gemini"];
@@ -52,7 +55,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { messages } = await req.json();
+    const { messages } = (await req.json()) as { messages?: ChatMessageInput[] };
 
     if (!messages || !Array.isArray(messages)) {
       return NextResponse.json(
@@ -62,12 +65,12 @@ export async function POST(req: Request) {
     }
 
     // 1. Filter out the static client welcome messages to prevent starting with 'model' or bloating tokens
-    const filteredMessages = messages.filter((m: any) => m.role === "user" || m.content !== "welcome");
+    const filteredMessages = messages.filter((m: ChatMessageInput) => m.role === "user" || m.content !== "welcome");
 
     // 2. Strict alternating sequence generator starting with 'user' for safety
     const key = apiKey.trim();
     const provider = resolveProvider(key);
-    const cleanHistory: any[] = [];
+    const cleanHistory: CleanMessage[] = [];
     let nextExpectedRole = "user";
 
     for (const msg of filteredMessages) {
@@ -102,7 +105,7 @@ export async function POST(req: Request) {
 
     if (provider === "anthropic") {
       // 1. Call Anthropic Messages API
-      const formattedMessages = cleanHistory.map((m: any) => ({
+      const formattedMessages = cleanHistory.map((m) => ({
         role: m.role === "model" ? "assistant" : m.role,
         content: m.content || m.parts?.[0]?.text || "",
       }));
@@ -136,7 +139,7 @@ export async function POST(req: Request) {
 
       const formattedMessages = [
         { role: "system", content: systemPrompt },
-        ...cleanHistory.map((m: any) => ({
+        ...cleanHistory.map((m) => ({
           role: m.role === "model" ? "assistant" : m.role,
           content: m.content || m.parts?.[0]?.text || "",
         })),
@@ -165,7 +168,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ reply: assistantReply });
     } else {
       // 3. Call Google Gemini API
-      const formattedContents = cleanHistory.map((m: any) => ({
+      const formattedContents = cleanHistory.map((m) => ({
         role: m.role,
         parts: m.parts,
       }));
@@ -194,7 +197,7 @@ export async function POST(req: Request) {
 
       return NextResponse.json({ reply: assistantReply });
     }
-  } catch (err: any) {
+  } catch (err) {
     console.error("Server API Error in Chat route:", err);
     return NextResponse.json(
       { error: "An unexpected error occurred in the AI Assistant service." },

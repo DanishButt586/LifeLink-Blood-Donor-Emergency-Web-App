@@ -1,7 +1,24 @@
 import { createBrowserClient } from "@supabase/ssr";
 
 // Mock Supabase client to prevent application crashes when environment variables are missing.
-const mockChain: any = {
+// Minimal typed mock used only when Supabase env vars are missing.
+interface MockChain {
+  select: () => MockChain;
+  insert: () => MockChain;
+  update: () => MockChain;
+  upsert: () => MockChain;
+  delete: () => MockChain;
+  eq: () => MockChain;
+  neq: () => MockChain;
+  order: () => MockChain;
+  limit: () => MockChain;
+  single: () => Promise<{ data: null; error: null }>;
+  maybeSingle: () => Promise<{ data: null; error: null }>;
+  then: <TResult>(
+    onfulfilled: (value: { data: never[]; error: null }) => TResult | PromiseLike<TResult>,
+  ) => Promise<TResult>;
+}
+const mockChain: MockChain = {
   select: () => mockChain,
   insert: () => mockChain,
   update: () => mockChain,
@@ -13,10 +30,10 @@ const mockChain: any = {
   limit: () => mockChain,
   single: () => Promise.resolve({ data: null, error: null }),
   maybeSingle: () => Promise.resolve({ data: null, error: null }),
-  then: (onfulfilled: any) => Promise.resolve({ data: [], error: null }).then(onfulfilled),
+  then: (onfulfilled) => Promise.resolve({ data: [], error: null }).then(onfulfilled),
 };
 
-const mockAuth: any = {
+const mockAuth = {
   getSession: () => Promise.resolve({ data: { session: null }, error: null }),
   getUser: () => Promise.resolve({ data: { user: null }, error: null }),
   onAuthStateChange: () => ({
@@ -31,7 +48,7 @@ const mockAuth: any = {
   signOut: () => Promise.resolve({ error: null }),
 };
 
-const mockChannel: any = {
+const mockChannel = {
   on: () => mockChannel,
   subscribe: () => mockChannel,
 };
@@ -52,7 +69,7 @@ export function createClient() {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!url || !key) {
-    return mockSupabase as any;
+    return mockSupabase as unknown as ReturnType<typeof createBrowserClient>;
   }
 
   return createBrowserClient(url, key);

@@ -62,7 +62,7 @@ export default function HomePage() {
         if (fulfilledRes.count !== null) setLivesSavedCount(fulfilledRes.count);
         
         if (profilesRes.data) {
-          const uniqueCities = new Set(profilesRes.data.map((p: any) => p.city).filter(Boolean));
+          const uniqueCities = new Set(profilesRes.data.map((p) => p.city).filter(Boolean));
           setCitiesCount(uniqueCities.size);
         }
       } catch (err) {
